@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="CAMPUS GO — live GPS and mapped walking directions for PSG Institute of Technology and Applied Research."
+    />
+    <meta name="theme-color" content="#f7f8fc" />
+    <title>CAMPUS GO | PSG iTech Navigation</title>
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="preconnect" href="https://tile.openstreetmap.org" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <style>
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #20233a;
+  background: #f7f8fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #20233a;
+  --muted: #85899d;
+  --blue: #4285f4;
+  --purple: #6655d9;
+  --line: #ececf4;
+  --panel: #fff;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+a { color: inherit; }
+.app-shell { min-height: 100vh; }
+
+.topbar {
+  height: 74px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid #efeff5;
+  position: relative;
+  z-index: 500;
+}
+.brand { display: inline-flex; gap: 11px; align-items: center; text-decoration: none; }
+.brand-mark { width: 40px; height: 40px; color: var(--purple); }
+.brand-mark svg { width: 100%; height: 100%; }
+.brand-copy { display: grid; gap: 2px; }
+.brand-copy strong { font: 800 17px/1 "Manrope", sans-serif; letter-spacing: .035em; }
+.brand-copy strong span { color: var(--purple); }
+.brand-copy small { color: #9295a7; font-size: 10px; letter-spacing: .03em; }
+.topbar-right { display: flex; align-items: center; gap: 20px; }
+.campus-label { display: flex; align-items: center; gap: 9px; color: #696d82; font-size: 12px; }
+.campus-dot { width: 8px; height: 8px; border-radius: 50%; background: #795fe7; display: inline-block; flex: 0 0 auto; }
+.icon-button { border: 0; display: grid; place-items: center; background: #f4f3fc; color: var(--purple); }
+.help-button { width: 34px; height: 34px; border-radius: 50%; }
+.help-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+
+.workspace { min-height: calc(100vh - 74px); display: grid; grid-template-columns: minmax(355px, 410px) 1fr; }
+.sidebar { padding: 30px 28px 20px; background: #fff; border-right: 1px solid #eeeff5; display: flex; flex-direction: column; min-height: calc(100vh - 74px); }
+.welcome { padding: 0 1px 21px; }
+.eyebrow { margin: 0 0 10px; color: #8d7ce2; font-size: 9px; font-weight: 700; letter-spacing: .15em; }
+h1, h2, p { margin-top: 0; }
+.welcome h1 { margin: 0; color: #252741; font: 800 32px/1.14 "Manrope", sans-serif; letter-spacing: -.055em; }
+.welcome h1 span { color: var(--purple); }
+.welcome-copy { margin: 10px 0 0; color: #85899b; font-size: 12px; line-height: 1.5; }
+.search-section { padding-top: 19px; border-top: 1px solid #f0f0f5; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.section-heading h2, .gps-title h2, .route-card h2 { margin: 0; font: 700 14px/1.3 "Manrope", sans-serif; color: #2b2e47; }
+.verified-key { display: flex; align-items: center; gap: 5px; color: #999caf; font-size: 9px; }
+.verified-key span { width: 7px; height: 7px; border-radius: 50%; background: #755fe0; }
+.search-box { display: flex; height: 43px; align-items: center; gap: 10px; padding: 0 9px 0 12px; border: 1px solid #e8e8f0; border-radius: 11px; transition: border-color .2s, box-shadow .2s; }
+.search-box:focus-within { border-color: #9c8fea; box-shadow: 0 0 0 3px #eeeafd; }
+.search-box > svg { width: 17px; height: 17px; fill: none; stroke: #989caf; stroke-width: 1.8; flex: 0 0 auto; }
+.search-box input { flex: 1; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 11px; }
+.search-box input::placeholder { color: #a4a6b6; }
+.voice-button { width: 29px; height: 29px; display: grid; place-items: center; border: 0; border-radius: 8px; color: var(--purple); background: #f2f0fc; }
+.voice-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.voice-button.listening { color: #fff; background: #eb5576; animation: pulse 1.1s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 5px #eb557633; } }
+.location-list { display: flex; flex-direction: column; max-height: 188px; overflow-y: auto; margin: 7px -6px 0; scrollbar-color: #d7d4ee transparent; scrollbar-width: thin; }
+.location-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 7px; text-align: left; background: transparent; border: 0; border-radius: 9px; }
+.location-option:hover, .location-option[data-selected="true"] { background: #f7f6fd; }
+.location-option-icon { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: #81869a; background: #f1f2f7; font-size: 12px; font-weight: 700; }
+.location-option-icon.is-verified { color: #fff; background: #755fe0; font-size: 16px; }
+.location-option-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.location-option-copy strong { overflow: hidden; color: #383b53; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 600; }
+.location-option-copy small { color: #9b9dae; font-size: 9px; }
+.location-badge { border-radius: 10px; padding: 3px 6px; font-size: 8px; line-height: 1; }
+.location-badge.verified { color: #228769; background: #e8f7f1; }
+.location-badge.provided { color: #6554c9; background: #f0edff; }
+.location-badge.unverified { color: #a08338; background: #fbf5e7; }
+.empty-search { margin: 12px 7px; color: #888b9c; font-size: 11px; }
+.data-note { display: flex; align-items: flex-start; gap: 7px; margin: 8px 0 0; color: #9093a4; font-size: 9px; line-height: 1.5; }
+.note-icon { width: 13px; height: 13px; flex: 0 0 auto; display: grid; place-items: center; color: #7f72cc; background: #f0eefb; border-radius: 50%; font-size: 9px; font-weight: 700; }
+
+.gps-card { margin-top: 21px; padding: 15px 15px 12px; background: #f8f8fd; border: 1px solid #eeeefa; border-radius: 13px; }
+.gps-card-top { display: flex; align-items: center; gap: 10px; }
+.gps-icon { width: 34px; height: 34px; display: grid; place-items: center; color: #4285f4; background: #eaf2ff; border-radius: 10px; }
+.gps-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.gps-title { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex: 1; }
+.gps-title h2 { font-size: 12px; }
+.gps-status { display: inline-flex; align-items: center; gap: 5px; color: #999cad; white-space: nowrap; font-size: 8px; }
+.gps-status i { width: 6px; height: 6px; border-radius: 50%; background: #afb2be; }
+.gps-status.active { color: #258a6b; }
+.gps-status.active i { background: #28b184; box-shadow: 0 0 0 3px #28b18420; }
+.gps-status.requesting { color: #a47d2e; }
+.gps-status.requesting i { background: #e7af45; animation: pulse 1.1s infinite; }
+.gps-status.error { color: #bf5264; }
+.gps-status.error i { background: #d65b6e; }
+.coordinates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 15px 0 11px; }
+.coordinates div { display: grid; gap: 4px; }
+.coordinates span { color: #a0a2b0; font-size: 8px; font-weight: 700; letter-spacing: .09em; }
+.coordinates strong { color: #353850; font: 600 12px/1 "DM Sans", sans-serif; font-variant-numeric: tabular-nums; }
+.accuracy-row { display: flex; justify-content: space-between; align-items: center; padding-top: 9px; border-top: 1px solid #eaeaf2; color: #9295a6; font-size: 9px; }
+.accuracy-row strong { color: #4a4e66; font-size: 9px; font-weight: 600; }
+.gps-actions { display: grid; grid-template-columns: 1fr auto; gap: 7px; margin-top: 12px; }
+.button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 36px; border: 0; border-radius: 9px; font-size: 10px; font-weight: 600; transition: transform .15s, background .15s; }
+.button:not(:disabled):active { transform: scale(.98); }
+.button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.button-primary { padding: 0 13px; color: #fff; background: linear-gradient(110deg, #5f5ad7, #7159d9); box-shadow: 0 4px 10px #6655d926; }
+.button-primary:hover:not(:disabled) { background: #5648c7; }
+.button-secondary { padding: 0 12px; color: #63677e; background: #ededf5; }
+.gps-message { min-height: 13px; margin: 9px 0 0; color: #9093a5; font-size: 9px; line-height: 1.45; }
+
+.route-card { margin-top: 13px; padding: 14px 15px 12px; border: 1px solid #ecebf5; border-radius: 13px; }
+.route-card-head { display: flex; justify-content: space-between; align-items: center; }
+.route-card-head h2 { font-size: 12px; }
+.walking-badge { color: #6254c8; background: #f1effe; padding: 4px 7px; border-radius: 6px; font-size: 8px; font-weight: 700; letter-spacing: .07em; }
+.route-destination { display: flex; align-items: center; gap: 8px; margin: 13px 0 12px; color: #55596e; font-size: 10px; }
+.destination-pin { width: 8px; height: 8px; border: 2px solid #705fe0; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+.route-stats { display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr; align-items: center; gap: 7px; padding: 10px 0; border-top: 1px solid #f0f0f5; }
+.route-stats div:not(.stat-divider) { display: grid; gap: 3px; }
+.route-stats strong { color: #363950; font: 700 13px/1 "Manrope", sans-serif; white-space: nowrap; }
+.route-stats span { color: #9a9cac; font-size: 8px; }
+.stat-divider { height: 25px; background: #ececf2; }
+.alternates-control { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; color: #8a8da0; font-size: 9px; }
+.alternates-control select { padding: 5px 7px; color: #57516d; background: #f5f4fb; border: 1px solid #e8e5f5; border-radius: 6px; font-size: 9px; }
+.speak-button { display: flex; justify-content: center; align-items: center; gap: 7px; width: 100%; padding: 8px 5px 0; border: 0; border-top: 1px solid #f0f0f5; color: #7669cb; background: transparent; font-size: 9px; font-weight: 600; }
+.speak-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 19px; color: #a1a3b2; font-size: 8px; }
+.sidebar-footer a { color: #85809e; text-decoration: none; }
+.sidebar-footer a:hover { color: var(--purple); }
+
+.map-panel { min-width: 0; position: relative; overflow: hidden; background: #e8eced; }
+#map { position: absolute; inset: 0; z-index: 1; }
+.map-top-controls { position: absolute; z-index: 400; top: 20px; left: 20px; right: 20px; display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; }
+.map-location-tag, .map-control { pointer-events: auto; display: flex; align-items: center; gap: 9px; min-height: 45px; padding: 0 13px; background: rgba(255,255,255,.96); border: 1px solid #f1f0f6; border-radius: 11px; box-shadow: 0 4px 18px #37365310; backdrop-filter: blur(7px); }
+.map-location-icon { width: 28px; height: 28px; display: grid; place-items: center; color: #6959d0; background: #f0edff; border-radius: 8px; }
+.map-location-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.map-location-tag > span:last-child { display: grid; gap: 2px; }
+.map-location-tag strong { color: #34374d; font-size: 10px; }
+.map-location-tag small { color: #999bab; font-size: 9px; }
+.map-control { min-height: 38px; gap: 7px; margin: 4px 0 0 auto; padding: 0 11px; color: #555a70; font-size: 9px; font-weight: 600; }
+.map-control:hover { color: var(--purple); }
+.map-control svg { width: 16px; height: 16px; fill: none; stroke: #6758cd; stroke-width: 1.7; stroke-linecap: round; }
+.map-legend { position: absolute; z-index: 400; right: 17px; bottom: 20px; display: flex; flex-wrap: wrap; gap: 11px; padding: 10px 12px; background: rgba(255,255,255,.95); border: 1px solid #f0eff5; border-radius: 9px; box-shadow: 0 3px 12px #29283f12; }
+.map-legend div { display: flex; align-items: center; gap: 5px; color: #777b8f; font-size: 8px; }
+.legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.live-dot { background: #3284f5; box-shadow: 0 0 0 3px #3284f522; }
+.campus-dot-legend { background: #705fe0; }
+.legend-line { width: 15px; height: 0; border-top: 2px solid #6959d5; }
+.map-attribution-note { position: absolute; z-index: 400; left: 12px; bottom: 5px; padding: 4px 6px; color: #747888; background: #ffffffc9; border-radius: 4px; font-size: 8px; }
+.mobile-status { display: none; }
+
+.campus-marker-wrapper, .user-marker-wrapper { background: transparent; border: 0; }
+.campus-marker { width: 34px; height: 34px; display: grid; place-items: center; transform: rotate(-45deg); border: 3px solid #fff; border-radius: 50% 50% 50% 4px; color: white; background: #6958d2; box-shadow: 0 3px 10px #30256c55; }
+.campus-marker span { transform: rotate(45deg); font: 700 21px/1 sans-serif; }
+.user-marker { display: grid; place-items: center; width: 24px; height: 24px; border: 3px solid #fff; border-radius: 50%; background: #3284f5; box-shadow: 0 1px 8px #124ea977; }
+.user-marker span { width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+.leaflet-container { font-family: "DM Sans", sans-serif; }
+.leaflet-popup-content-wrapper { border-radius: 9px; }
+.leaflet-popup-content { color: #3e4056; font-size: 11px; line-height: 1.5; }
+.leaflet-control-zoom { border: 0 !important; border-radius: 9px !important; overflow: hidden; box-shadow: 0 2px 12px #36354b20 !important; }
+.leaflet-control-zoom a { width: 33px !important; height: 33px !important; color: #595c71 !important; border: 0 !important; line-height: 33px !important; }
+.leaflet-bottom.leaflet-right { margin-bottom: 92px; }
+.info-dialog { width: min(440px, calc(100% - 32px)); padding: 25px; border: 1px solid #ededf4; border-radius: 16px; color: var(--ink); box-shadow: 0 20px 70px #17172a33; }
+.info-dialog::backdrop { background: #25233c66; backdrop-filter: blur(3px); }
+.info-dialog form { position: relative; }
+.dialog-close { position: absolute; top: -12px; right: -9px; width: 28px; height: 28px; border: 0; border-radius: 50%; color: #707387; background: #f4f4f8; font-size: 20px; }
+.info-dialog h2 { max-width: 320px; margin: 0 0 12px; font: 800 23px/1.2 "Manrope", sans-serif; letter-spacing: -.04em; }
+.info-dialog p:not(.eyebrow) { color: #717589; font-size: 12px; line-height: 1.65; }
+.dialog-links { display: flex; flex-wrap: wrap; gap: 14px; margin: 17px 0; color: #6554d9; font-size: 11px; font-weight: 600; }
+.dialog-done { width: 100%; }
+.startup-error { max-width: 520px; margin: 15vh auto; padding: 24px; font-family: sans-serif; }
+.noscript-message { position: fixed; z-index: 10000; inset: 1rem 1rem auto; padding: 1rem; color: #812; background: #fff2f2; border: 1px solid #ecc; }
+.bottom-nav { display: none; }
+
+@media (min-width: 1300px) {
+  .sidebar { padding-right: 34px; padding-left: 34px; }
+  .workspace { grid-template-columns: minmax(390px, 430px) 1fr; }
+}
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: minmax(320px, 370px) 1fr; }
+  .sidebar { padding: 25px 20px 18px; }
+  .welcome h1 { font-size: 29px; }
+  .campus-label { max-width: 230px; line-height: 1.3; }
+}
+@media (max-width: 680px) {
+  body { min-height: 100dvh; }
+  .topbar { height: 62px; padding: 0 16px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand-copy strong { font-size: 15px; }
+  .brand-copy small { font-size: 9px; }
+  .campus-label { display: none; }
+  .workspace { display: flex; flex-direction: column-reverse; min-height: calc(100dvh - 62px); padding-bottom: 61px; }
+  .map-panel { flex: 1 1 auto; min-height: 45dvh; }
+  #map { position: absolute; }
+  .sidebar { min-height: auto; padding: 21px 17px 18px; border-right: 0; border-top: 1px solid #ededf4; }
+  .welcome { padding-bottom: 15px; }
+  .welcome .eyebrow { margin-bottom: 6px; font-size: 8px; }
+  .welcome h1 { font-size: 25px; }
+  .welcome-copy { margin-top: 6px; font-size: 11px; }
+  .search-section { padding-top: 14px; }
+  .location-list { max-height: 125px; }
+  .gps-card { margin-top: 14px; }
+  .route-card { margin-top: 10px; }
+  .sidebar-footer { display: none; }
+  .map-top-controls { top: 12px; left: 12px; right: 12px; }
+  .map-location-tag { min-height: 41px; padding: 0 9px; gap: 7px; }
+  .map-location-icon { width: 25px; height: 25px; }
+  .map-location-tag strong { font-size: 9px; }
+  .map-location-tag small { font-size: 8px; }
+  .map-control { min-height: 35px; padding: 0 9px; font-size: 8px; }
+  .map-legend { right: 10px; bottom: 13px; gap: 8px; padding: 8px; }
+  .map-legend div { font-size: 7px; }
+  .map-attribution-note { max-width: calc(100% - 15px); left: 5px; bottom: 1px; font-size: 7px; }
+  .leaflet-bottom.leaflet-right { margin-bottom: 104px; }
+  .mobile-status { position: absolute; z-index: 400; left: 13px; bottom: 48px; display: flex; align-items: center; gap: 6px; padding: 7px 9px; color: #707487; background: #ffffffed; border: 1px solid #efeff4; border-radius: 20px; box-shadow: 0 2px 8px #32324a12; font-size: 8px; }
+  .live-pulse { width: 7px; height: 7px; border-radius: 50%; background: #aeb1bd; }
+  .mobile-status.active .live-pulse { background: #28b184; }
+  .bottom-nav { position: fixed; z-index: 600; right: 0; bottom: 0; left: 0; height: 61px; display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; padding-bottom: env(safe-area-inset-bottom); background: rgba(255,255,255,.97); border-top: 1px solid #ededf4; }
+  .bottom-nav-item { display: grid; align-content: center; justify-items: center; gap: 4px; padding: 3px 0; border: 0; color: #999bac; background: transparent; font-size: 8px; }
+  .bottom-nav-item svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .bottom-nav-item.active, .bottom-nav-item:focus-visible { color: var(--purple); }
+}
+@media (max-width: 380px) {
+  .sidebar { padding-right: 13px; padding-left: 13px; }
+  .gps-card { padding-right: 11px; padding-left: 11px; }
+  .gps-title h2 { font-size: 11px; }
+  .gps-status { font-size: 7px; }
+  .route-stats { gap: 5px; }
+  .route-stats strong { font-size: 12px; }
+}
+
+.topbar-right { gap: 9px; }
+.utility-button { min-height: 31px; padding: 0 10px; border: 1px solid #e8e8f0; border-radius: 8px; color: #5d5b80; background: #fff; font-size: 10px; font-weight: 600; }
+.welcome-actions { display: flex; gap: 7px; margin-top: 12px; }
+.welcome-actions .button { min-height: 31px; font-size: 9px; }
+.filter-label { display: block; margin: 10px 0 5px; color: #9295a6; font-size: 9px; }
+.nearby-button { display: block; margin: 2px 0 2px auto; }
+.category-filter { width: 100%; padding: 8px 10px; color: #55596e; background: #fff; border: 1px solid #e8e8f0; border-radius: 9px; font-size: 10px; }
+.saved-section { margin-top: 13px; padding: 12px; border: 1px solid #ecebf5; border-radius: 12px; }
+.saved-heading { display: flex; align-items: center; justify-content: space-between; }
+.saved-heading h2, .assistant-heading h2 { margin: 0; color: #30334b; font: 700 11px/1.3 "Manrope", sans-serif; }
+.saved-heading > span { color: #999bac; font-size: 8px; }
+.recent-heading { margin-top: 10px; padding-top: 9px; border-top: 1px solid #f0f0f5; }
+.saved-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.saved-empty { margin: 0; color: #999bac; font-size: 9px; }
+.saved-place { display: inline-flex; align-items: center; gap: 4px; padding: 5px 7px; border: 0; border-radius: 7px; color: #61569c; background: #f3f1fc; font-size: 9px; }
+.assistant-card { margin-top: 12px; padding: 13px; border: 1px solid #eae8f5; border-radius: 12px; background: linear-gradient(140deg, #fbfaff, #f3f7ff); }
+.assistant-heading { display: flex; align-items: center; gap: 8px; }
+.assistant-spark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: #fff; background: #6959d0; }
+.assistant-heading p { margin: 2px 0 0; color: #9295a6; font-size: 8px; }
+.assistant-form { display: flex; gap: 6px; margin-top: 10px; }
+.assistant-form input { min-width: 0; flex: 1; padding: 8px 9px; border: 1px solid #e6e5ef; border-radius: 8px; color: #383b53; background: #fff; font-size: 10px; }
+.assistant-form .button { min-height: 31px; }
+.assistant-actions { display: flex; justify-content: space-between; margin-top: 6px; }
+.text-button { padding: 4px 2px; border: 0; color: #6554c9; background: transparent; font-size: 9px; font-weight: 600; }
+.assistant-transcript, .assistant-response { margin: 7px 0 0; color: #7d8093; font-size: 9px; line-height: 1.45; }
+.assistant-response:empty { display: none; }
+.assistant-response { color: #454967; font-weight: 600; }
+.assistant-navigate { width: 100%; margin-top: 8px; }
+.assistant-mic.listening { color: #c83d5e; animation: pulse 1.1s infinite; }
+.route-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.route-actions .button { min-height: 31px; padding: 0 8px; font-size: 9px; }
+.route-actions #start-navigation { grid-column: 1 / -1; }
+.navigation-status { margin: 7px 0 0; color: #9295a6; font-size: 9px; line-height: 1.4; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 18px; }
+.info-dialog h3 { margin: 14px 0 7px; color: #34374d; font: 700 13px "Manrope", sans-serif; }
+.sidebar { overflow-y: auto; }
+.sidebar-footer { margin-top: 18px; }
+.location-option { position: relative; width: 100%; cursor: pointer; }
+.location-select { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 5px 7px; text-align: left; border: 0; border-radius: 9px; color: inherit; background: transparent; }
+.favorite-toggle { width: 26px; height: 26px; flex: 0 0 auto; border: 0; border-radius: 7px; color: #a0a2b0; background: transparent; font-size: 16px; }
+.favorite-toggle[aria-pressed="true"] { color: #d39a2e; background: #fff8e8; }
+.location-option-copy small { line-height: 1.35; }
+.workspace { min-height: calc(100vh - 128px); padding-bottom: 54px; }
+.sidebar { min-height: calc(100vh - 128px); }
+.bottom-nav { position: fixed; z-index: 600; right: 0; bottom: 0; left: 0; height: 54px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; background: rgba(255,255,255,.97); border-top: 1px solid #ededf4; }
+.bottom-nav-item { display: grid; align-content: center; justify-items: center; gap: 4px; padding: 3px 0; border: 0; color: #999bac; background: transparent; font-size: 9px; }
+.bottom-nav-item svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bottom-nav-item.active, .bottom-nav-item:focus-visible { color: var(--purple); }
+
+body.dark-mode { color: #e6e8f2; background: #171a27; --ink: #e6e8f2; --muted: #a8adbf; --line: #32364a; --panel: #222638; }
+body.dark-mode .topbar, body.dark-mode .sidebar, body.dark-mode .bottom-nav { color: #e6e8f2; background: #202436; border-color: #34384c; }
+body.dark-mode .welcome h1, body.dark-mode .section-heading h2, body.dark-mode .gps-title h2, body.dark-mode .route-card h2, body.dark-mode .saved-heading h2, body.dark-mode .assistant-heading h2 { color: #e6e8f2; }
+body.dark-mode .welcome-copy, body.dark-mode .data-note, body.dark-mode .gps-message, body.dark-mode .navigation-status { color: #a8adbf; }
+body.dark-mode .gps-card, body.dark-mode .route-card, body.dark-mode .saved-section { background: #262b40; border-color: #383d53; }
+body.dark-mode .assistant-card { background: linear-gradient(140deg, #29263e, #242c40); border-color: #3a3852; }
+body.dark-mode .category-filter, body.dark-mode .assistant-form input, body.dark-mode .utility-button { color: #e6e8f2; background: #292e43; border-color: #41465c; }
+body.dark-mode .location-option:hover, body.dark-mode .location-option[data-selected="true"] { background: #2a2e43; }
+body.dark-mode .location-option-copy strong, body.dark-mode .coordinates strong, body.dark-mode .route-stats strong { color: #e6e8f2; }
+body.dark-mode .route-destination, body.dark-mode .assistant-response { color: #c7c9d8; }
+body.dark-mode .route-actions .button-secondary, body.dark-mode .gps-actions .button-secondary { color: #d3d5e1; background: #383d52; }
+body.dark-mode .info-dialog { color: #e6e8f2; background: #24293b; border-color: #3a4055; }
+body.dark-mode .info-dialog h2, body.dark-mode .info-dialog h3 { color: #e6e8f2; }
+body.dark-mode .info-dialog p:not(.eyebrow) { color: #bdc1d0; }
+body.dark-mode .map-top-controls .map-location-tag, body.dark-mode .map-top-controls .map-control { color: #34374d; }
+
+@media (max-width: 680px) {
+  .topbar-right { gap: 5px; }
+  .utility-button { min-height: 28px; padding: 0 7px; font-size: 9px; }
+  .workspace { min-height: calc(100dvh - 62px); padding-bottom: 62px; }
+  .sidebar { min-height: auto; overflow: visible; }
+  .bottom-nav { grid-template-columns: repeat(5, 1fr); height: 62px; }
+  .bottom-nav-item { font-size: 7px; }
+  .bottom-nav-item svg { width: 16px; height: 16px; }
+  .workspace { padding-bottom: 62px; }
+}
+</style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="CAMPUS GO home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3.5 28 10v12L16 28.5 4 22V10l12-6.5Z" fill="currentColor" opacity=".16" />
+              <path d="m16 7 8.5 4.7v8.6L16 25l-8.5-4.7v-8.6L16 7Z" stroke="currentColor" stroke-width="2" />
+              <path d="m16 12-4 8h8l-4-8Z" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-copy"><strong>CAMPUS <span>GO</span></strong><small>PSG iTech navigator</small></span>
+        </a>
+        <div class="topbar-right">
+          <button class="utility-button back-button" id="back-button" type="button" aria-label="Go back" title="Go back">← Back</button>
+          <span class="campus-label"><span class="campus-dot"></span> PSG Institute of Technology and Applied Research</span>
+          <button class="utility-button" id="theme-toggle" type="button" aria-pressed="false" title="Toggle dark mode">Dark mode</button>
+          <button class="utility-button" id="language-toggle" type="button" aria-label="Switch language">தமிழ்</button>
+          <button class="icon-button help-button" id="help-button" type="button" aria-label="About location data" title="About location data">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.3 2.3 0 1 1 3.8 1.7c-1 .9-1.6 1.2-1.6 2.8M12 17h.01" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar" aria-label="Navigation controls">
+          <div class="welcome">
+            <p class="eyebrow">YOUR CAMPUS, YOUR WAY</p>
+            <h1>Find your<br /><span>way around.</span></h1>
+            <p class="welcome-copy">Live GPS and walking directions around PSG iTech.</p>
+            <div class="welcome-actions">
+              <button class="button button-primary" id="explore-campus" type="button">Explore campus</button>
+              <button class="button button-secondary" id="open-assistant" type="button">Ask Assistant</button>
+            </div>
+          </div>
+
+          <section class="search-section" aria-labelledby="destination-heading">
+            <div class="section-heading">
+              <h2 id="destination-heading">Where to?</h2>
+              <span class="verified-key"><span></span> campus reference</span>
+            </div>
+            <label class="search-box" for="location-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+              <input id="location-search" type="search" placeholder="Search campus places" autocomplete="off" />
+              <button id="voice-search" class="voice-button" type="button" aria-label="Search by voice" title="Search by voice">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg>
+              </button>
+            </label>
+            <label class="filter-label" for="category-filter">Filter by category</label>
+            <select id="category-filter" class="category-filter" aria-label="Filter locations by category">
+              <option value="">All campus places</option>
+            </select>
+            <button class="text-button nearby-button" id="nearby-locations" type="button">Show nearby locations</button>
+            <div class="location-list" id="location-list" role="listbox" aria-label="Campus locations"></div>
+            <p class="data-note"><span class="note-icon">i</span> Unverified locations are listed for reference only. We won’t route to them until their coordinates are confirmed.</p>
+          </section>
+
+          <section class="saved-section" aria-label="Saved places">
+            <div class="saved-heading"><h2>Favourites</h2><span id="favourite-count">0 saved</span></div>
+            <div class="saved-list" id="favourites-list"><p class="saved-empty">Save places for quick access.</p></div>
+            <div class="saved-heading recent-heading"><h2>Recently visited</h2><span id="recent-count">0 places</span></div>
+            <div class="saved-list" id="recent-list"><p class="saved-empty">Your selected places will appear here.</p></div>
+          </section>
+
+          <section class="assistant-card" id="assistant-card" aria-labelledby="assistant-heading">
+            <div class="assistant-heading">
+              <span class="assistant-spark" aria-hidden="true">✦</span>
+              <div><h2 id="assistant-heading">Campus Go Assistant</h2><p>Ask for a place in English or Tamil</p></div>
+            </div>
+            <form id="assistant-form" class="assistant-form">
+              <input id="assistant-input" type="text" placeholder="e.g. Where is the library?" autocomplete="off" aria-label="Ask Campus Go Assistant" />
+              <button class="button button-primary" type="submit">Ask</button>
+            </form>
+            <div class="assistant-actions">
+              <button class="text-button" id="assistant-mic" type="button">🎙 Speak</button>
+              <button class="text-button" id="stop-speaking" type="button">Stop speaking</button>
+            </div>
+            <p class="assistant-transcript" id="assistant-transcript" aria-live="polite">Try “Take me to E8 Block” or “கேன்டீன் எங்கே இருக்கிறது?”</p>
+            <p class="assistant-response" id="assistant-response" role="status"></p>
+            <button class="button button-primary assistant-navigate" id="assistant-navigate" type="button" hidden>Start navigation</button>
+          </section>
+
+          <section class="gps-card" aria-labelledby="gps-heading">
+            <div class="gps-card-top">
+              <span class="gps-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+              </span>
+              <div class="gps-title"><h2 id="gps-heading">Your live location</h2><span class="gps-status" id="gps-status"><i></i><span>GPS is off</span></span></div>
+            </div>
+            <div class="coordinates" aria-live="polite">
+              <div><span>LATITUDE</span><strong id="latitude">--.------</strong></div>
+              <div><span>LONGITUDE</span><strong id="longitude">--.------</strong></div>
+            </div>
+            <div class="accuracy-row"><span>GPS accuracy</span><strong id="accuracy">Waiting for GPS</strong></div>
+            <div class="gps-actions">
+              <button class="button button-primary" id="start-tracking" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3" /><circle cx="12" cy="12" r="6" /></svg>
+                Start tracking
+              </button>
+              <button class="button button-secondary" id="stop-tracking" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" /></svg>
+                Stop
+              </button>
+            </div>
+            <p class="gps-message" id="gps-message" role="status">Allow location access to see your position on the map.</p>
+          </section>
+
+          <section class="route-card" aria-labelledby="route-heading">
+            <div class="route-card-head">
+              <h2 id="route-heading">Your route</h2>
+              <span class="walking-badge"><span aria-hidden="true">↟</span> WALK</span>
+            </div>
+            <div class="route-destination" id="route-destination">
+              <span class="destination-pin"></span>
+              <span>Select a verified destination</span>
+            </div>
+            <div class="route-stats" id="route-stats">
+              <div><strong id="route-distance">--</strong><span>distance</span></div>
+              <div class="stat-divider"></div>
+              <div><strong id="route-duration">--</strong><span>walk time</span></div>
+              <div class="stat-divider"></div>
+              <div><strong id="route-arrival">--</strong><span>estimated</span></div>
+            </div>
+            <label class="alternates-control" id="alternates-control" hidden>
+              <span>Walking route</span>
+              <select id="route-choice" aria-label="Choose a walking route"></select>
+            </label>
+            <button class="speak-button" id="speak-directions" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z" /><path d="M17 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11" /></svg>
+              Read directions aloud
+            </button>
+            <div class="route-actions">
+              <button class="button button-primary" id="start-navigation" type="button" disabled>Start navigation</button>
+              <button class="button button-secondary" id="recalculate-route" type="button" disabled>Recalculate</button>
+              <button class="button button-secondary" id="stop-navigation" type="button" disabled>Stop navigation</button>
+            </div>
+            <p class="navigation-status" id="navigation-status" role="status">Choose a destination to begin.</p>
+          </section>
+
+          <div class="sidebar-footer">
+            <span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></span>
+            <span><a href="https://psgitech.ac.in/" target="_blank" rel="noreferrer">PSG iTech official site ↗</a></span>
+          </div>
+        </aside>
+
+        <section class="map-panel" aria-label="Campus map">
+          <div class="map-top-controls">
+            <div class="map-location-tag">
+              <span class="map-location-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.3" /></svg>
+              </span>
+              <span><strong>PSG iTech</strong><small>Neelambur, Coimbatore</small></span>
+            </div>
+            <button class="map-control recenter-button" id="recenter-button" type="button" title="Recenter on my location" aria-label="Recenter on my location">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+              <span>My location</span>
+            </button>
+          </div>
+          <div id="map" role="application" aria-label="Interactive OpenStreetMap of PSG iTech and surroundings"></div>
+          <div class="map-legend">
+            <div><span class="legend-dot live-dot"></span> Your live location</div>
+            <div><span class="legend-dot campus-dot-legend"></span> Campus reference</div>
+            <div><span class="legend-line"></span> Walking route</div>
+          </div>
+          <div class="map-attribution-note">Campus reference point supplied in request · Building locations need confirmation</div>
+          <div class="mobile-status" id="mobile-status"><span class="live-pulse"></span> GPS is off</div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Quick navigation">
+        <button class="bottom-nav-item active" type="button" data-tab="home" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" /><path d="M9 3v15m6-12v15" /></svg>
+          <span>Home</span>
+        </button>
+        <button class="bottom-nav-item" id="nav-locations" type="button" data-tab="explore" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.3" /></svg>
+          <span>Explore</span>
+        </button>
+        <button class="bottom-nav-item" id="nav-navigation" type="button" data-tab="navigate" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z" /></svg>
+          <span>Navigate</span>
+        </button>
+        <button class="bottom-nav-item" id="nav-assistant" type="button" data-tab="assistant" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v5a2 2 0 0 0 2 2h2v-7H4m16 0h-3v7h2a2 2 0 0 0 2-2v-5a9 9 0 0 0-9-9Z" /><path d="M9 21h6" /></svg>
+          <span>Assistant</span>
+        </button>
+        <button class="bottom-nav-item" id="nav-profile" type="button" data-tab="profile" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+    </div>
+
+    <dialog class="info-dialog" id="info-dialog" aria-labelledby="dialog-title">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close">×</button>
+        <p class="eyebrow">LOCATION DATA</p>
+        <h2 id="dialog-title">Built for safer campus directions.</h2>
+        <p>The only supplied campus coordinate in this app is the PSG iTech campus reference point (11.064754, 77.093565). It is not a building or gate location. Place coordinates must be checked against official information before they can be used for navigation.</p>
+        <p>Walking routes are requested from a public Valhalla pedestrian-routing service using OpenStreetMap paths. A route is shown only when the service returns mapped pedestrian directions. Location access requires your permission and a secure connection (HTTPS or localhost).</p>
+        <div class="dialog-links">
+          <a href="https://psgitech.ac.in/contact" target="_blank" rel="noreferrer">PSG iTech contact ↗</a>
+          <a href="https://sdc.psgitech.ac.in/IAC/visit.php" target="_blank" rel="noreferrer">Visit PSG iTech ↗</a>
+        </div>
+        <button class="button button-primary dialog-done">Got it</button>
+      </form>
+    </dialog>
+
+    <dialog class="info-dialog" id="profile-dialog" aria-labelledby="profile-title">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close">×</button>
+        <p class="eyebrow">YOUR CAMPUS GO</p>
+        <h2 id="profile-title">Profile & settings</h2>
+        <h3>About Campus Go</h3>
+        <p>Campus Go helps students, staff, and visitors search PSG iTech campus places and follow available mapped outdoor walking directions.</p>
+        <p>Preferences are saved on this device. Favourites and recent places stay in this browser.</p>
+        <div class="profile-actions">
+          <button class="button button-secondary" id="profile-theme" type="button">Toggle light / dark mode</button>
+          <button class="button button-secondary" id="profile-language" type="button">Switch English / Tamil</button>
+        </div>
+        <h3>Emergency information</h3>
+        <p>No emergency telephone number is published here because one could not be verified from an official source. For emergencies, contact local emergency services or campus security directly.</p>
+        <p>Campus Go is a navigation aid, not an emergency or indoor navigation system.</p>
+        <button class="button button-primary dialog-done">Done</button>
+      </form>
+    </dialog>
+
+    <noscript><p class="noscript-message">CAMPUS GO requires JavaScript to load the map and GPS controls.</p></noscript>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>window.CAMPUS_LOCATION_DATA = {
+  "campus": {
+    "id": "psg-itech-campus",
+    "name": "PSG iTech campus reference",
+    "category": "Campus",
+    "description": "A campus-level reference point only. It is not a building, gate, entrance, or visitor destination.",
+    "coordinates": {
+      "latitude": 11.064754,
+      "longitude": 77.093565
+    },
+    "verification": "coordinate_supplied_by_user",
+    "source": "https://psgitech.ac.in/",
+    "notes": "Coordinate supplied in the project request; it could not be independently confirmed from the official website in this environment."
+  },
+  "locations": [
+    { "id": "e1", "name": "E1 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E1"] },
+    { "id": "e2", "name": "E2 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E2"] },
+    { "id": "e3", "name": "E3 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E3"] },
+    { "id": "e4", "name": "E4 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E4"] },
+    { "id": "e5", "name": "E5 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E5"] },
+    { "id": "e6", "name": "E6 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E6"] },
+    { "id": "e7", "name": "E7 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E7"] },
+    { "id": "e8", "name": "E8 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing. E8 is listed for administrator verification and configuration.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E8"] },
+    { "id": "boys-hostel", "name": "Boys Hostel", "category": "Hostel", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["boys hostel"] },
+    { "id": "girls-hostel", "name": "Girls Hostel", "category": "Hostel", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["girls hostel"] },
+    { "id": "hostel-mess", "name": "Hostel Mess", "category": "Food", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["mess"] },
+    { "id": "canteen", "name": "College Canteen / Food Court", "category": "Food", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["canteen", "food court"] },
+    { "id": "library", "name": "Central Library", "category": "Academic facility", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["library"] },
+    { "id": "administrative-office", "name": "Administrative Office", "category": "Administration", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["office", "admin office"] },
+    { "id": "laboratories", "name": "Laboratories", "category": "Academic facility", "description": "Requested in the project brief. Confirm the laboratory building or room and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["labs", "laboratory"] },
+    { "id": "seminar-halls", "name": "Seminar Halls", "category": "Academic facility", "description": "Requested in the project brief. Confirm each hall's building, room, and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["seminar hall"] },
+    { "id": "ai-data-science-seminar-hall", "name": "AI & Data Science seminar hall (E8)", "category": "Seminar hall", "description": "PSG iTech's official visit page lists AI & Data Science in E8 Ground Floor Seminar Hall II; no coordinates are provided.", "coordinates": null, "verification": "official_name_coordinates_require_verification", "source": "https://sdc.psgitech.ac.in/IAC/visit.php", "aliases": ["E8 seminar hall", "AI and Data Science seminar hall"] },
+    { "id": "indoor-stadium", "name": "Indoor Stadium", "category": "Sports", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["stadium"] },
+    { "id": "sports-ground", "name": "Sports Ground", "category": "Sports", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["ground", "sports field"] },
+    { "id": "medical-centre", "name": "Medical Centre", "category": "Health", "description": "Requested in the project brief. Confirm this facility, its exact coordinates, and emergency contact information from official campus sources before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["medical center", "clinic", "health centre"] },
+    { "id": "temple", "name": "Temple", "category": "Campus facility", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": [] },
+    { "id": "main-entrance", "name": "Main Entrance Gate (Avinashi Road)", "category": "Entrance", "description": "The official visit page identifies the Main Avinashi Road Gate; no coordinates are provided.", "coordinates": null, "verification": "official_name_coordinates_require_verification", "source": "https://sdc.psgitech.ac.in/IAC/visit.php", "aliases": ["main gate", "main entrance"] },
+    { "id": "other-gates", "name": "Other Campus Gates", "category": "Entrance", "description": "Requested in the project brief. Confirm gate names and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["campus gate", "other gates"] },
+    { "id": "parking", "name": "Parking Areas", "category": "Transport", "description": "Requested in the project brief. Confirm parking areas and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["parking"] },
+    { "id": "stationery-shop", "name": "Stationery Shop", "category": "Campus service", "description": "Requested in the project brief. Confirm this service and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["stationery"] },
+    { "id": "drinking-water", "name": "Drinking Water Facilities", "category": "Campus service", "description": "Requested in the project brief. Confirm each facility and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["water", "drinking water"] }
+  ],
+  "emergencyContacts": [],
+  "sources": [
+    "https://psgitech.ac.in/",
+    "https://psgitech.ac.in/contact",
+    "https://sdc.psgitech.ac.in/IAC/visit.php"
+  ]
+};</script>
+<script>
+"use strict";
+
+const ROUTING_ENDPOINT = "https://valhalla1.openstreetmap.de/route";
+const ROUTE_REFRESH_DISTANCE_METERS = 20;
+const ROUTE_REFRESH_INTERVAL_MS = 8000;
+
+const elements = {
+  search: document.getElementById("location-search"),
+  locationList: document.getElementById("location-list"),
+  gpsStatus: document.getElementById("gps-status"),
+  gpsMessage: document.getElementById("gps-message"),
+  latitude: document.getElementById("latitude"),
+  longitude: document.getElementById("longitude"),
+  accuracy: document.getElementById("accuracy"),
+  startTracking: document.getElementById("start-tracking"),
+  stopTracking: document.getElementById("stop-tracking"),
+  routeDestination: document.getElementById("route-destination"),
+  routeDistance: document.getElementById("route-distance"),
+  routeDuration: document.getElementById("route-duration"),
+  routeArrival: document.getElementById("route-arrival"),
+  alternatesControl: document.getElementById("alternates-control"),
+  routeChoice: document.getElementById("route-choice"),
+  speakDirections: document.getElementById("speak-directions"),
+  voiceSearch: document.getElementById("voice-search"),
+  recenter: document.getElementById("recenter-button"),
+  mobileStatus: document.getElementById("mobile-status"),
+  dialog: document.getElementById("info-dialog"),
+  categoryFilter: document.getElementById("category-filter"),
+  favouritesList: document.getElementById("favourites-list"),
+  recentList: document.getElementById("recent-list"),
+  favouriteCount: document.getElementById("favourite-count"),
+  recentCount: document.getElementById("recent-count"),
+  startNavigation: document.getElementById("start-navigation"),
+  stopNavigation: document.getElementById("stop-navigation"),
+  recalculateRoute: document.getElementById("recalculate-route"),
+  navigationStatus: document.getElementById("navigation-status"),
+  assistantInput: document.getElementById("assistant-input"),
+  assistantTranscript: document.getElementById("assistant-transcript"),
+  assistantResponse: document.getElementById("assistant-response"),
+  assistantMic: document.getElementById("assistant-mic"),
+  assistantNavigate: document.getElementById("assistant-navigate"),
+  profileDialog: document.getElementById("profile-dialog")
+};
+
+const state = {
+  map: null,
+  userMarker: null,
+  accuracyCircle: null,
+  routeLayers: [],
+  campusMarker: null,
+  locationMarkers: [],
+  locations: [],
+  campus: null,
+  position: null,
+  watchId: null,
+  selectedLocation: null,
+  currentRoutes: [],
+  routeRequestId: 0,
+  lastRoutedPosition: null,
+  lastRouteRequestAt: 0,
+  routeRefreshTimer: null,
+  assistantRecognition: null,
+  navigating: false,
+  assistantCandidate: null,
+  favorites: readStoredArray("campus-go-favorites"),
+  recent: readStoredArray("campus-go-recent"),
+  language: readStoredValue("campus-go-language", "en") === "ta" ? "ta" : "en",
+  category: "",
+  currentTab: "home",
+  nearbyMode: false
+};
+
+function readStoredArray(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
+  } catch (error) {
+    console.warn(`Could not read saved ${key} from this browser.`, error);
+    return [];
+  }
+}
+
+function readStoredValue(key, fallback) {
+  try { return localStorage.getItem(key) || fallback; }
+  catch (error) {
+    console.warn(`Could not read ${key} from this browser.`, error);
+    return fallback;
+  }
+}
+function setGpsStatus(status, message) {
+  const labels = {
+    off: "GPS is off",
+    requesting: "Requesting location…",
+    active: "Live location active",
+    error: "GPS unavailable"
+  };
+  elements.gpsStatus.className = `gps-status ${status}`;
+  elements.gpsStatus.querySelector("span").textContent = labels[status];
+  elements.mobileStatus.lastChild.textContent = ` ${labels[status]}`;
+  elements.mobileStatus.classList.toggle("active", status === "active");
+  if (message) elements.gpsMessage.textContent = message;
+}
+
+function setRouteMessage(message) {
+  elements.routeDistance.textContent = "--";
+  elements.routeDuration.textContent = "--";
+  elements.routeArrival.textContent = "--";
+  elements.speakDirections.disabled = true;
+  elements.alternatesControl.hidden = true;
+  if (message) {
+    elements.gpsMessage.textContent = message;
+    elements.navigationStatus.textContent = message;
+  }
+}
+
+function pauseNavigationForGpsError(message) {
+  if (!state.navigating) return;
+  state.navigating = false;
+  elements.startNavigation.disabled = !state.selectedLocation ||
+    state.selectedLocation.verification !== "officially_verified" ||
+    !state.selectedLocation.coordinates;
+  elements.stopNavigation.disabled = true;
+  elements.navigationStatus.textContent = message;
+}
+
+function createMap() {
+  if (!window.L) {
+    throw new Error("Leaflet did not load. Check your internet connection and reload.");
+  }
+  const campusCenter = [state.campus.coordinates.latitude, state.campus.coordinates.longitude];
+  state.map = L.map("map", { zoomControl: false }).setView(campusCenter, 16);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 20,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(state.map);
+  L.control.zoom({ position: "bottomright" }).addTo(state.map);
+
+  const campusIcon = L.divIcon({
+    className: "campus-marker-wrapper",
+    html: '<span class="campus-marker"><span>⌂</span></span>',
+    iconSize: [36, 44],
+    iconAnchor: [18, 40],
+    popupAnchor: [0, -38]
+  });
+  state.campusMarker = L.marker(campusCenter, { icon: campusIcon })
+    .addTo(state.map)
+    .bindPopup("<strong>PSG iTech campus reference</strong><br>Campus reference only — not a building or gate.");
+
+  state.locations.forEach((location) => {
+    const coordinates = location.coordinates;
+    if (location.verification !== "officially_verified" ||
+        !Number.isFinite(coordinates?.latitude) ||
+        !Number.isFinite(coordinates?.longitude)) return;
+    const marker = L.marker([coordinates.latitude, coordinates.longitude], { icon: campusIcon }).addTo(state.map);
+    const popup = document.createElement("strong");
+    popup.textContent = location.name;
+    marker.bindPopup(popup);
+    marker.on("click", () => selectLocation(location));
+    state.locationMarkers.push(marker);
+  });
+}
+
+function persistList(key, values) {
+  try {
+    localStorage.setItem(key, JSON.stringify(values));
+  } catch (error) {
+    console.warn(`Could not save ${key} in this browser.`, error);
+    elements.navigationStatus.textContent = "Browser storage is unavailable; this preference will not persist.";
+  }
+}
+
+function renderSavedPlaces() {
+  const allLocations = [state.campus, ...state.locations];
+  const renderList = (container, ids, emptyText, maximum) => {
+    container.replaceChildren();
+    const items = ids.slice(0, maximum).map((id) => allLocations.find((item) => item.id === id)).filter(Boolean);
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "saved-empty";
+      empty.textContent = emptyText;
+      container.append(empty);
+      return;
+    }
+    items.forEach((location) => {
+      const button = document.createElement("button");
+      button.className = "saved-place";
+      button.type = "button";
+      button.textContent = location.name;
+      button.addEventListener("click", () => selectLocation(location));
+      container.append(button);
+    });
+  };
+  renderList(elements.favouritesList, state.favorites, "Save places for quick access.", 8);
+  renderList(elements.recentList, state.recent, "Your selected places will appear here.", 5);
+  elements.favouriteCount.textContent = `${state.favorites.length} saved`;
+  elements.recentCount.textContent = `${state.recent.length} places`;
+}
+
+function toggleFavourite(location) {
+  const index = state.favorites.indexOf(location.id);
+  if (index >= 0) state.favorites.splice(index, 1);
+  else state.favorites.unshift(location.id);
+  state.favorites = state.favorites.slice(0, 30);
+  persistList("campus-go-favorites", state.favorites);
+  renderSavedPlaces();
+  renderLocations(elements.search.value);
+}
+
+function populateCategories() {
+  const categories = [...new Set(state.locations.map((location) => location.category))].sort();
+  categories.forEach((category) => {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    elements.categoryFilter.append(option);
+  });
+}
+
+function renderLocations(query = "") {
+  const queryTerms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const campusOption = { ...state.campus, isCampusReference: true };
+  const matches = [campusOption, ...state.locations].filter((location) => {
+    const searchableText = `${location.name} ${location.category} ${location.description || ""} ${(location.aliases || []).join(" ")}`.toLocaleLowerCase();
+    return (!state.category || location.category === state.category) &&
+      queryTerms.every((term) => searchableText.includes(term));
+  });
+  if (state.nearbyMode && state.position) {
+    matches.sort((first, second) => {
+      const firstDistance = first.coordinates && first.verification === "officially_verified"
+        ? haversineMeters(state.position, first.coordinates) : Number.POSITIVE_INFINITY;
+      const secondDistance = second.coordinates && second.verification === "officially_verified"
+        ? haversineMeters(state.position, second.coordinates) : Number.POSITIVE_INFINITY;
+      return firstDistance - secondDistance;
+    });
+  }
+  elements.locationList.replaceChildren();
+
+  if (matches.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-search";
+    empty.textContent = "No campus places match that search.";
+    elements.locationList.append(empty);
+    return;
+  }
+
+  matches.forEach((location) => {
+    const verified = location.verification === "officially_verified";
+    const campusReference = location.isCampusReference === true;
+    const row = document.createElement("div");
+    row.className = "location-option";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", location.name);
+    row.dataset.selected = String(state.selectedLocation?.id === location.id);
+    const selectButton = document.createElement("button");
+    selectButton.className = "location-select";
+    selectButton.type = "button";
+    const icon = document.createElement("span");
+    icon.className = `location-option-icon ${verified || campusReference ? "is-verified" : ""}`;
+    icon.textContent = location.isCampusReference ? "⌂" : location.category.charAt(0);
+    const copy = document.createElement("span");
+    copy.className = "location-option-copy";
+    const name = document.createElement("strong");
+    name.textContent = location.name;
+    const category = document.createElement("small");
+    const showDistance = state.nearbyMode && state.position &&
+      location.verification === "officially_verified" && location.coordinates;
+    category.textContent = showDistance
+      ? `${location.category} · ${formatDistance(haversineMeters(state.position, location.coordinates) / 1000)} straight-line`
+      : location.category;
+    copy.append(name, category);
+    const favorite = document.createElement("button");
+    favorite.className = "favorite-toggle";
+    favorite.type = "button";
+    favorite.setAttribute("aria-label", state.favorites.includes(location.id) ? `Remove ${location.name} from favourites` : `Add ${location.name} to favourites`);
+    favorite.setAttribute("aria-pressed", String(state.favorites.includes(location.id)));
+    favorite.textContent = state.favorites.includes(location.id) ? "★" : "☆";
+    favorite.addEventListener("click", (event) => {
+      event.stopPropagation();
+      toggleFavourite(location);
+    });
+    const badge = document.createElement("span");
+    const badgeState = campusReference ? "provided" : verified ? "verified" : "unverified";
+    badge.className = `location-badge ${badgeState}`;
+    badge.textContent = campusReference ? "provided" : verified ? "verified" : "verify";
+    selectButton.append(icon, copy, badge);
+    selectButton.addEventListener("click", () => selectLocation(location));
+    row.append(selectButton, favorite);
+    elements.locationList.append(row);
+  });
+}
+
+function selectLocation(location) {
+  state.routeRequestId += 1;
+  window.clearTimeout(state.routeRefreshTimer);
+  clearRouteLayers();
+  state.currentRoutes = [];
+  state.selectedLocation = location;
+  state.navigating = false;
+  elements.stopNavigation.disabled = true;
+  elements.recalculateRoute.disabled = true;
+  elements.navigationStatus.textContent = location.description || "Destination selected.";
+  state.recent = [location.id, ...state.recent.filter((id) => id !== location.id)].slice(0, 10);
+  persistList("campus-go-recent", state.recent);
+  renderSavedPlaces();
+  elements.search.value = "";
+  renderLocations();
+  const isCampusReference = location.id === state.campus.id;
+  const canRoute = isCampusReference || location.verification === "officially_verified";
+  elements.startNavigation.disabled = !canRoute || isCampusReference || !location.coordinates;
+  elements.routeDestination.replaceChildren();
+  const pin = document.createElement("span");
+  pin.className = "destination-pin";
+  const name = document.createElement("span");
+  name.textContent = location.name;
+  elements.routeDestination.append(pin, name);
+
+  if (!canRoute || !location.coordinates) {
+    clearRouteLayers();
+    state.currentRoutes = [];
+    setRouteMessage(`${location.name} needs official coordinate verification before routing.`);
+    elements.navigationStatus.textContent = `${location.description || location.name} Coordinates have not been verified, so routing is unavailable.`;
+    return;
+  }
+  if (isCampusReference) {
+    setRouteMessage("The campus reference point is not a routable building or visitor destination.");
+    elements.navigationStatus.textContent = "This campus-level reference is not a destination.";
+    return;
+  }
+  if (state.map && location.coordinates) state.map.setView([location.coordinates.latitude, location.coordinates.longitude], 18, { animate: true });
+  setRouteMessage("Destination selected. Start navigation to request a mapped walking route.");
+}
+
+function clearRouteLayers() {
+  state.routeLayers.forEach((layer) => state.map.removeLayer(layer));
+  state.routeLayers = [];
+}
+
+function decodePolyline(encoded, precision = 6) {
+  const coordinates = [];
+  let index = 0;
+  let latitude = 0;
+  let longitude = 0;
+  const factor = 10 ** precision;
+
+  while (index < encoded.length) {
+    let result = 0;
+    let shift = 0;
+    let byte;
+    do {
+      if (index >= encoded.length) throw new Error("Invalid route geometry.");
+      byte = encoded.charCodeAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20);
+    latitude += result & 1 ? ~(result >> 1) : result >> 1;
+
+    result = 0;
+    shift = 0;
+    do {
+      if (index >= encoded.length) throw new Error("Invalid route geometry.");
+      byte = encoded.charCodeAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20);
+    longitude += result & 1 ? ~(result >> 1) : result >> 1;
+    coordinates.push([latitude / factor, longitude / factor]);
+  }
+  return coordinates;
+}
+
+function routeToLatLngs(route) {
+  const shape = route?.trip?.legs?.[0]?.shape;
+  if (typeof shape !== "string" || shape.length === 0) {
+    throw new Error("The routing service returned no pedestrian path.");
+  }
+  return decodePolyline(shape);
+}
+
+function formatDistance(kilometers) {
+  if (!Number.isFinite(kilometers)) return "--";
+  return kilometers < 1
+    ? `${Math.max(1, Math.round(kilometers * 1000 / 10) * 10)} m`
+    : `${kilometers.toFixed(1)} km`;
+}
+
+function formatDuration(seconds) {
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return remainingMinutes ? `${hours} hr ${remainingMinutes} min` : `${hours} hr`;
+}
+
+function getRouteOptions(payload) {
+  const primary = payload?.trip ? { trip: payload.trip } : null;
+  const alternatives = Array.isArray(payload?.alternates)
+    ? payload.alternates.map((item) => item.trip ? item : { trip: item })
+    : [];
+  return [primary, ...alternatives]
+    .filter((route) => route?.trip?.legs?.[0]?.shape)
+    .sort((first, second) =>
+      (first.trip.summary?.length ?? Number.POSITIVE_INFINITY) -
+      (second.trip.summary?.length ?? Number.POSITIVE_INFINITY));
+}
+
+function showRoutes(routes) {
+  clearRouteLayers();
+  state.currentRoutes = routes;
+  const selectedIndex = Number(elements.routeChoice.value || 0);
+  const selected = routes[selectedIndex] || routes[0];
+  const bounds = [];
+  routes.forEach((route, index) => {
+    const points = routeToLatLngs(route);
+    bounds.push(...points);
+    const selectedRoute = index === selectedIndex;
+    const line = L.polyline(points, {
+      color: selectedRoute ? "#6554d9" : "#9b94e4",
+      weight: selectedRoute ? 6 : 4,
+      opacity: selectedRoute ? 0.88 : 0.4,
+      dashArray: selectedRoute ? null : "8 9",
+      lineCap: "round",
+      lineJoin: "round"
+    }).addTo(state.map);
+    state.routeLayers.push(line);
+  });
+
+  const summary = selected.trip.summary;
+  if (!summary || !Number.isFinite(summary.length) || !Number.isFinite(summary.time)) {
+    throw new Error("The routing service returned incomplete walking directions.");
+  }
+  elements.routeDistance.textContent = formatDistance(summary.length);
+  elements.routeDuration.textContent = formatDuration(summary.time);
+  const arrival = new Date(Date.now() + summary.time * 1000);
+  elements.routeArrival.textContent = arrival.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  elements.speakDirections.disabled = false;
+  elements.recalculateRoute.disabled = false;
+  elements.stopNavigation.disabled = !state.navigating;
+  elements.alternatesControl.hidden = routes.length < 2;
+  elements.routeChoice.replaceChildren();
+  routes.forEach((route, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = `Route ${index + 1} · ${formatDistance(route.trip.summary.length)}`;
+    elements.routeChoice.append(option);
+  });
+  elements.routeChoice.value = String(selectedIndex < routes.length ? selectedIndex : 0);
+  const extent = L.latLngBounds([state.position.latitude, state.position.longitude], selectedLocationCoords());
+  if (bounds.length > 0) extent.extend(bounds);
+  state.map.fitBounds(extent.pad(0.18), { maxZoom: 18 });
+
+  const maneuvers = selected.trip.legs[0].maneuvers || [];
+  const nextInstruction = maneuvers.find((maneuver) => maneuver.instruction)?.instruction;
+  elements.gpsMessage.textContent = nextInstruction
+    ? `Walking route ready · ${nextInstruction}`
+    : `Mapped walking route ready to ${state.selectedLocation.name}.`;
+  elements.navigationStatus.textContent = state.navigating
+    ? `Navigation active · ${nextInstruction || `Continue walking to ${state.selectedLocation.name}.`}`
+    : `Route ready to ${state.selectedLocation.name}. Press Start Navigation to begin.`;
+}
+
+function selectedLocationCoords() {
+  const coordinates = state.selectedLocation.coordinates;
+  return [coordinates.latitude, coordinates.longitude];
+}
+
+async function requestWalkingRoutes() {
+  if (!state.position || !state.selectedLocation?.coordinates || state.selectedLocation.id === state.campus.id) return;
+  const requestId = ++state.routeRequestId;
+  const originPosition = { ...state.position };
+  state.lastRouteRequestAt = Date.now();
+  state.lastRoutedPosition = originPosition;
+  elements.gpsMessage.textContent = "Finding a mapped pedestrian route…";
+  elements.navigationStatus.textContent = "Requesting pedestrian directions from the routing service…";
+  elements.speakDirections.disabled = true;
+  const body = {
+    locations: [
+      { lat: originPosition.latitude, lon: originPosition.longitude, type: "break" },
+      {
+        lat: state.selectedLocation.coordinates.latitude,
+        lon: state.selectedLocation.coordinates.longitude,
+        type: "break"
+      }
+    ],
+    costing: "pedestrian",
+    units: "kilometers",
+    alternates: 2,
+    directions_options: { units: "kilometers" }
+  };
+
+  try {
+    const url = `${ROUTING_ENDPOINT}?json=${encodeURIComponent(JSON.stringify(body))}`;
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error(`Walking route service returned HTTP ${response.status}.`);
+    const payload = await response.json();
+    if (requestId !== state.routeRequestId) return;
+    const routes = getRouteOptions(payload);
+    if (routes.length === 0) {
+      throw new Error(payload?.error || "No mapped pedestrian route is available for this location.");
+    }
+    showRoutes(routes);
+  } catch (error) {
+    if (requestId !== state.routeRequestId) return;
+    clearRouteLayers();
+    state.currentRoutes = [];
+    setRouteMessage(`${error.message} No straight-line fallback is shown.`);
+    elements.navigationStatus.textContent = `${error.message} Indoor routing is unavailable; only mapped outdoor pedestrian routes can be shown.`;
+  }
+}
+
+function haversineMeters(first, second) {
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const latitudeDifference = radians(second.latitude - first.latitude);
+  const longitudeDifference = radians(second.longitude - first.longitude);
+  const a = Math.sin(latitudeDifference / 2) ** 2 +
+    Math.cos(radians(first.latitude)) * Math.cos(radians(second.latitude)) *
+    Math.sin(longitudeDifference / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function maybeRefreshRoute() {
+  if (!state.navigating || !state.selectedLocation?.coordinates || !state.position) return;
+  if (!state.lastRoutedPosition) {
+    requestWalkingRoutes();
+    return;
+  }
+  if (!state.lastRoutedPosition ||
+      haversineMeters(state.lastRoutedPosition, state.position) >= ROUTE_REFRESH_DISTANCE_METERS) {
+    const remaining = ROUTE_REFRESH_INTERVAL_MS - (Date.now() - state.lastRouteRequestAt);
+    if (remaining <= 0) {
+      requestWalkingRoutes();
+      return;
+    }
+    window.clearTimeout(state.routeRefreshTimer);
+    state.routeRefreshTimer = window.setTimeout(() => {
+      if (state.position && state.lastRoutedPosition &&
+          haversineMeters(state.lastRoutedPosition, state.position) >= ROUTE_REFRESH_DISTANCE_METERS) {
+        requestWalkingRoutes();
+      }
+    }, remaining);
+  }
+}
+
+function handlePosition(position) {
+  const { latitude, longitude, accuracy } = position.coords;
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy)) {
+    setGpsStatus("error", "GPS returned invalid coordinates. Please try again.");
+    return;
+  }
+  state.position = { latitude, longitude, accuracy };
+  elements.latitude.textContent = latitude.toFixed(6);
+  elements.longitude.textContent = longitude.toFixed(6);
+  elements.accuracy.textContent = `±${Math.round(accuracy)} m`;
+
+  const positionLatLng = [latitude, longitude];
+  if (!state.userMarker) {
+    const userIcon = L.divIcon({
+      className: "user-marker-wrapper",
+      html: '<span class="user-marker"><span></span></span>',
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
+    });
+    state.userMarker = L.marker(positionLatLng, { icon: userIcon, zIndexOffset: 1000 })
+      .addTo(state.map)
+      .bindPopup("<strong>Your live location</strong>");
+    state.accuracyCircle = L.circle(positionLatLng, {
+      radius: accuracy,
+      color: "#3787f6",
+      fillColor: "#3787f6",
+      fillOpacity: 0.1,
+      weight: 1
+    }).addTo(state.map);
+    state.map.setView(positionLatLng, Math.max(state.map.getZoom(), 16));
+  } else {
+    state.userMarker.setLatLng(positionLatLng);
+    state.accuracyCircle.setLatLng(positionLatLng).setRadius(accuracy);
+  }
+  setGpsStatus("active", "Your live location is updating. GPS is never simulated.");
+  if (state.nearbyMode) renderLocations(elements.search.value);
+  maybeRefreshRoute();
+}
+
+function startNavigation() {
+  const destination = state.selectedLocation;
+  if (!destination) {
+    elements.navigationStatus.textContent = "Select a destination before starting navigation.";
+    return;
+  }
+  if (!destination.coordinates || destination.verification !== "officially_verified") {
+    elements.navigationStatus.textContent = `${destination.name} cannot be routed until its coordinates are verified. No indoor route is available.`;
+    return;
+  }
+  state.navigating = true;
+  state.lastRoutedPosition = null;
+  state.lastRouteRequestAt = 0;
+  elements.startNavigation.disabled = true;
+  elements.stopNavigation.disabled = false;
+  if (!state.position) {
+    elements.navigationStatus.textContent = "Starting live GPS first. Allow location access to request a walking route.";
+    startTracking();
+    return;
+  }
+  requestWalkingRoutes();
+}
+
+function stopNavigation() {
+  state.navigating = false;
+  state.routeRequestId += 1;
+  window.clearTimeout(state.routeRefreshTimer);
+  clearRouteLayers();
+  state.currentRoutes = [];
+  state.lastRoutedPosition = null;
+  elements.startNavigation.disabled = !state.selectedLocation ||
+    state.selectedLocation.id === state.campus.id ||
+    state.selectedLocation.verification !== "officially_verified" ||
+    !state.selectedLocation.coordinates;
+  elements.stopNavigation.disabled = true;
+  elements.recalculateRoute.disabled = true;
+  elements.speakDirections.disabled = true;
+  elements.routeDistance.textContent = "--";
+  elements.routeDuration.textContent = "--";
+  elements.routeArrival.textContent = "--";
+  elements.navigationStatus.textContent = "Navigation stopped. Live GPS tracking can continue.";
+}
+
+function recalculateRoute() {
+  if (!state.selectedLocation) {
+    elements.navigationStatus.textContent = "Choose a destination first.";
+    return;
+  }
+  if (!state.position) {
+    elements.navigationStatus.textContent = "Start GPS tracking before recalculating the route.";
+    return;
+  }
+  if (!state.selectedLocation.coordinates || state.selectedLocation.verification !== "officially_verified") {
+    elements.navigationStatus.textContent = "This place has no verified coordinates, so a route cannot be calculated.";
+    return;
+  }
+  requestWalkingRoutes();
+}
+
+function handlePositionError(error) {
+  const messages = {
+    1: "Location permission was denied. Allow location access in your browser settings, then try again.",
+    2: "Your position could not be determined. Check that device location services are enabled.",
+    3: "GPS timed out. Move to a place with a clearer signal and try again."
+  };
+  const message = messages[error.code] || `GPS error: ${error.message || "unknown location error"}`;
+  setGpsStatus("error", message);
+  elements.startTracking.disabled = false;
+  elements.stopTracking.disabled = true;
+  pauseNavigationForGpsError(message);
+  if (state.watchId !== null) {
+    navigator.geolocation.clearWatch(state.watchId);
+    state.watchId = null;
+  }
+}
+
+function startTracking() {
+  if (!navigator.geolocation) {
+    const message = "This browser does not support GPS location.";
+    setGpsStatus("error", message);
+    pauseNavigationForGpsError(message);
+    return;
+  }
+  if (!window.isSecureContext) {
+    const message = "GPS requires HTTPS or localhost. Open this app from a local web server.";
+    setGpsStatus("error", message);
+    pauseNavigationForGpsError(message);
+    return;
+  }
+  if (state.watchId !== null) return;
+
+  setGpsStatus("requesting", "Waiting for your GPS location. Your browser may ask for permission.");
+  elements.startTracking.disabled = true;
+  elements.stopTracking.disabled = false;
+  try {
+    state.watchId = navigator.geolocation.watchPosition(
+      handlePosition,
+      handlePositionError,
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }
+    );
+  } catch (error) {
+    state.watchId = null;
+    elements.startTracking.disabled = false;
+    elements.stopTracking.disabled = true;
+    setGpsStatus("error", `Could not start GPS tracking: ${error.message}`);
+    pauseNavigationForGpsError(`Could not start GPS tracking: ${error.message}`);
+  }
+}
+
+function stopTracking() {
+  if (state.watchId !== null) {
+    navigator.geolocation.clearWatch(state.watchId);
+    state.watchId = null;
+  }
+  window.clearTimeout(state.routeRefreshTimer);
+  state.routeRequestId += 1;
+  elements.startTracking.disabled = false;
+  elements.stopTracking.disabled = true;
+  if (state.navigating) {
+    state.navigating = false;
+    elements.startNavigation.disabled = false;
+    elements.stopNavigation.disabled = true;
+    elements.navigationStatus.textContent = "GPS tracking stopped; navigation is paused. Start navigation again to resume updates.";
+  }
+  if (state.position) {
+    setGpsStatus("off", "GPS tracking stopped. The last location is retained on the map.");
+  } else {
+    setGpsStatus("off", "Allow location access to see your position on the map.");
+  }
+}
+
+function recenterToUser() {
+  if (!state.position) {
+    setGpsStatus("off", "Requesting your current location. Allow GPS access when prompted.");
+    startTracking();
+    return;
+  }
+  state.map.setView([state.position.latitude, state.position.longitude], 18, { animate: true });
+  state.userMarker?.openPopup();
+}
+
+function setupVoiceSearch() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    elements.voiceSearch.title = "Voice search is not supported in this browser";
+    elements.voiceSearch.addEventListener("click", () => setAssistantMessage("Voice search is not supported in this browser. Type your request below."));
+    elements.assistantMic.addEventListener("click", () => setAssistantMessage("Voice recognition is not supported here. Use the text box instead."));
+    return;
+  }
+  state.assistantRecognition = new SpeechRecognition();
+  state.assistantRecognition.lang = state.language === "ta" ? "ta-IN" : "en-IN";
+  state.assistantRecognition.interimResults = false;
+  state.assistantRecognition.maxAlternatives = 1;
+  state.assistantRecognition.addEventListener("start", () => {
+    elements.voiceSearch.classList.add("listening");
+    elements.assistantMic.classList.add("listening");
+    setAssistantMessage(state.language === "ta" ? "கேட்கிறேன்… பேசுங்கள்." : "Listening… say a campus place.");
+  });
+  state.assistantRecognition.addEventListener("end", () => {
+    elements.voiceSearch.classList.remove("listening");
+    elements.assistantMic.classList.remove("listening");
+  });
+  state.assistantRecognition.addEventListener("error", (event) => {
+    elements.voiceSearch.classList.remove("listening");
+    elements.assistantMic.classList.remove("listening");
+    const message = event.error === "not-allowed"
+      ? "Microphone permission was denied. Allow microphone access or type your request."
+      : `Voice recognition unavailable (${event.error}). Type your request instead.`;
+    setAssistantMessage(message);
+  });
+  state.assistantRecognition.addEventListener("result", (event) => {
+    const transcript = event.results[0][0].transcript;
+    elements.assistantTranscript.textContent = `Recognized: ${transcript}`;
+    elements.assistantInput.value = transcript;
+    elements.search.value = transcript;
+    renderLocations(transcript);
+    handleAssistantQuery(transcript);
+  });
+  const startListening = () => {
+    state.assistantRecognition.lang = state.language === "ta" ? "ta-IN" : "en-IN";
+    try { state.assistantRecognition.start(); }
+    catch (error) { setAssistantMessage(`Could not start voice recognition: ${error.message}`); }
+  };
+  elements.voiceSearch.addEventListener("click", startListening);
+  elements.assistantMic.addEventListener("click", startListening);
+}
+
+function setAssistantMessage(message) {
+  elements.assistantResponse.textContent = message;
+}
+
+function findLocationForQuery(query) {
+  const normalized = query.toLocaleLowerCase().replace(/[.,?!]/g, " ").replace(/\s+/g, " ").trim();
+  if (/(கேன்டீன்|கேண்டீன்|canteen|food court)/i.test(normalized)) return state.locations.find((item) => item.id === "canteen");
+  if (/(லைப்ரரி|நூலகம்|library)/i.test(normalized)) return state.locations.find((item) => item.id === "library");
+  if (/(boys hostel|boy hostel|ஆண்கள் விடுதி)/i.test(normalized)) return state.locations.find((item) => item.id === "boys-hostel");
+  if (/(girls hostel|girl hostel|பெண்கள் விடுதி)/i.test(normalized)) return state.locations.find((item) => item.id === "girls-hostel");
+  if (/(medical centre|medical center|மருத்துவ மையம்)/i.test(normalized)) return state.locations.find((item) => item.id === "medical-centre");
+  return state.locations.find((location) => {
+    const terms = [location.name, ...(location.aliases || [])].map((term) => term.toLocaleLowerCase());
+    return terms.some((term) => normalized.includes(term) || term.includes(normalized));
+  });
+}
+
+function handleAssistantQuery(query) {
+  const normalized = query.toLocaleLowerCase();
+  const tamil = state.language === "ta";
+  if (/(where am i|my location|எங்கே இருக்கிறேன்|நான் எங்கே)/i.test(normalized)) {
+    if (!state.position) {
+      setAssistantMessage(tamil ? "உங்கள் இருப்பிடத்தைப் பார்க்க முதலில் GPS tracking-ஐ தொடங்கவும்." : "Start GPS tracking to see your current position.");
+      return;
+    }
+    setAssistantMessage(tamil
+      ? `உங்கள் GPS இடம் ${state.position.latitude.toFixed(5)}, ${state.position.longitude.toFixed(5)}. துல்லியம் சுமார் ${Math.round(state.position.accuracy)} மீட்டர்.`
+      : `Your live GPS position is ${state.position.latitude.toFixed(5)}, ${state.position.longitude.toFixed(5)} (accuracy ±${Math.round(state.position.accuracy)} m).`);
+    recenterToUser();
+    return;
+  }
+  const destination = findLocationForQuery(query);
+  if (!destination) {
+    setAssistantMessage(tamil
+      ? "அந்த இடம் பட்டியலில் இல்லை. வேறு பெயரை முயற்சிக்கவும் அல்லது தேடல் பெட்டியைப் பயன்படுத்தவும்."
+      : "I couldn’t match that to a listed place. Try a block, hostel, library, canteen, or use search.");
+    elements.assistantNavigate.hidden = true;
+    return;
+  }
+  state.assistantCandidate = destination;
+  selectLocation(destination);
+  elements.assistantNavigate.hidden = destination.verification !== "officially_verified" || !destination.coordinates;
+  const canNavigate = destination.verification === "officially_verified" && destination.coordinates;
+  setAssistantMessage(tamil
+    ? canNavigate
+      ? `${destination.name} தேர்ந்தெடுக்கப்பட்டது. GPS வழிசெலுத்தலைத் தொடங்க கீழே உறுதிசெய்யவும்.`
+      : `${destination.name} பட்டியலில் உள்ளது; ஆனால் அதன் GPS ஆயத்தொகுப்புகள் சரிபார்க்கப்படவில்லை. நிர்வாகி சரியான இடத்தை உறுதிப்படுத்தும் வரை வழிகாட்ட முடியாது.`
+    : canNavigate
+      ? `${destination.name} is selected. Confirm below to start GPS navigation.`
+      : `${destination.name} is listed, but verified coordinates are not available. I can’t show a route until an administrator confirms its location.`);
+  if (/(how far|distance|எவ்வளவு தூரம்)/i.test(normalized)) {
+    if (!state.position) {
+      setAssistantMessage(tamil
+        ? "உங்கள் இருப்பிடத்திலிருந்து தூரத்தைக் கணக்கிட முதலில் நேரடி GPS-ஐத் தொடங்கவும்."
+        : "Start live GPS tracking to calculate distance from your current position.");
+    } else if (destination.coordinates && destination.verification === "officially_verified") {
+      const distance = formatDistance(haversineMeters(state.position, destination.coordinates) / 1000);
+      setAssistantMessage(tamil
+        ? `${destination.name} வரை நேர்கோட்டுத் தூரம்: ${distance}. நடைப்பாதைத் தூரத்திற்கு வரைபட வழி தேவை.`
+        : `Straight-line distance to ${destination.name}: ${distance}. Walking-route distance requires a mapped route.`);
+    } else {
+      setAssistantMessage(tamil
+        ? `${destination.name} வரை தூரத்தைக் கணக்கிட முடியாது; அதன் GPS ஆயத்தொகுப்புகள் சரிபார்க்கப்படவில்லை.`
+        : `I can’t calculate distance to ${destination.name} because its coordinates are not verified.`);
+    }
+  }
+}
+
+function speakDirections() {
+  if (!state.currentRoutes.length || !window.speechSynthesis) {
+    setAssistantMessage("Text-to-speech is not available in this browser.");
+    return;
+  }
+  const routeIndex = Number(elements.routeChoice.value || 0);
+  const route = state.currentRoutes[routeIndex] || state.currentRoutes[0];
+  const maneuvers = route.trip.legs[0].maneuvers || [];
+  const instructions = maneuvers.map((maneuver) => maneuver.instruction).filter(Boolean);
+  const routeSummary = `Walk ${formatDistance(route.trip.summary.length)} to ${state.selectedLocation.name}.`;
+  const utterance = new SpeechSynthesisUtterance([routeSummary, ...instructions].join(" "));
+  utterance.lang = state.language === "ta" ? "ta-IN" : "en-IN";
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance);
+}
+
+function showNearbyLocations() {
+  state.nearbyMode = true;
+  elements.search.value = "";
+  state.category = "";
+  elements.categoryFilter.value = "";
+  const verified = state.locations.filter((location) =>
+    location.verification === "officially_verified" &&
+    Number.isFinite(location.coordinates?.latitude) &&
+    Number.isFinite(location.coordinates?.longitude));
+  if (!verified.length) {
+    elements.locationList.replaceChildren();
+    const empty = document.createElement("p");
+    empty.className = "empty-search";
+    empty.textContent = "Nearby sorting is unavailable until campus locations have verified coordinates.";
+    elements.locationList.append(empty);
+    setAssistantMessage("No campus locations have verified coordinates for nearby sorting yet.");
+    return;
+  }
+  if (!state.position) {
+    setGpsStatus("off", "Allow location access to sort verified places by distance.");
+    startTracking();
+    return;
+  }
+  renderLocations();
+  setAssistantMessage("Verified locations are sorted by distance from your live GPS position.");
+}
+
+function setTheme() {
+  const enabled = document.body.classList.toggle("dark-mode");
+  document.getElementById("theme-toggle").setAttribute("aria-pressed", String(enabled));
+  document.getElementById("theme-toggle").textContent = enabled ? "Light mode" : "Dark mode";
+  try { localStorage.setItem("campus-go-theme", enabled ? "dark" : "light"); }
+  catch (error) { console.warn("Could not save theme preference.", error); }
+}
+
+function applyLanguage() {
+  const tamil = state.language === "ta";
+  document.documentElement.lang = tamil ? "ta" : "en";
+  document.getElementById("language-toggle").textContent = tamil ? "English" : "தமிழ்";
+  document.querySelector(".welcome h1").innerHTML = tamil
+    ? 'வழி தேடுங்கள்<br /><span>எளிதாக.</span>'
+    : 'Find your<br /><span>way around.</span>';
+  document.querySelector(".welcome-copy").textContent = tamil
+    ? "PSG iTech வளாகத்தில் நேரடி GPS மற்றும் நடை வழிகாட்டுதல்."
+    : "Live GPS and walking directions around PSG iTech.";
+  document.getElementById("destination-heading").textContent = tamil ? "எங்கே செல்ல வேண்டும்?" : "Where to?";
+  elements.search.placeholder = tamil ? "வளாக இடத்தைத் தேடுங்கள்" : "Search campus places";
+  document.querySelector(".filter-label").textContent = tamil ? "வகையின்படி வடிகட்டு" : "Filter by category";
+  document.querySelector(".gps-title h2").textContent = tamil ? "உங்கள் நேரடி இருப்பிடம்" : "Your live location";
+  document.querySelector("#route-heading").textContent = tamil ? "உங்கள் பாதை" : "Your route";
+  document.querySelector("#assistant-heading").textContent = tamil ? "Campus Go உதவியாளர்" : "Campus Go Assistant";
+  elements.assistantInput.placeholder = tamil ? "உதா. நூலகம் எங்கே?" : "e.g. Where is the library?";
+  const labels = tamil ? ["முகப்பு", "ஆராயுங்கள்", "வழிசெல்", "உதவியாளர்", "சுயவிவரம்"] : ["Home", "Explore", "Navigate", "Assistant", "Profile"];
+  document.querySelectorAll(".bottom-nav-item span").forEach((item, index) => { item.textContent = labels[index]; });
+  document.getElementById("open-assistant").textContent = tamil ? "உதவியாளரிடம் கேளுங்கள்" : "Ask Assistant";
+  document.getElementById("explore-campus").textContent = tamil ? "வளாகத்தை ஆராயுங்கள்" : "Explore campus";
+  try { localStorage.setItem("campus-go-language", state.language); }
+  catch (error) { console.warn("Could not save language preference.", error); }
+}
+
+function activateTab(tab, updateHistory = true) {
+  state.currentTab = tab;
+  document.querySelectorAll(".bottom-nav-item").forEach((item) => {
+    const active = item.dataset.tab === tab;
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-pressed", String(active));
+  });
+  if (updateHistory) history.pushState({ campusTab: tab }, "", `#${tab}`);
+  const destinations = {
+    home: document.querySelector(".welcome"),
+    explore: document.querySelector(".search-section"),
+    navigate: document.querySelector(".route-card"),
+    assistant: document.getElementById("assistant-card"),
+    profile: null
+  };
+  if (tab === "profile") {
+    if (!elements.profileDialog.open) elements.profileDialog.showModal();
+    return;
+  }
+  if (tab === "assistant") elements.assistantInput.focus({ preventScroll: true });
+  destinations[tab]?.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (tab === "home") window.setTimeout(() => state.map.invalidateSize(), 200);
+}
+
+async function initialize() {
+  try {
+    let data = window.CAMPUS_LOCATION_DATA;
+    if (!data) {
+      const response = await fetch("campus-locations.json");
+      if (!response.ok) throw new Error(`Could not load campus locations (HTTP ${response.status}).`);
+      data = await response.json();
+    }
+    if (!data.campus?.coordinates || !Array.isArray(data.locations)) {
+      throw new Error("Campus location data is incomplete or invalid.");
+    }
+    state.campus = data.campus;
+    state.locations = data.locations;
+    populateCategories();
+    renderSavedPlaces();
+    createMap();
+    renderLocations();
+    if (readStoredValue("campus-go-theme", "light") === "dark") document.body.classList.add("dark-mode");
+    document.getElementById("theme-toggle").setAttribute("aria-pressed", String(document.body.classList.contains("dark-mode")));
+    document.getElementById("theme-toggle").textContent = document.body.classList.contains("dark-mode") ? "Light mode" : "Dark mode";
+    applyLanguage();
+    elements.search.addEventListener("input", () => {
+      state.nearbyMode = false;
+      renderLocations(elements.search.value);
+    });
+    elements.categoryFilter.addEventListener("change", () => {
+      state.category = elements.categoryFilter.value;
+      state.nearbyMode = false;
+      renderLocations(elements.search.value);
+    });
+    document.getElementById("nearby-locations").addEventListener("click", showNearbyLocations);
+    elements.startTracking.addEventListener("click", startTracking);
+    elements.stopTracking.addEventListener("click", stopTracking);
+    elements.recenter.addEventListener("click", recenterToUser);
+    elements.startNavigation.addEventListener("click", startNavigation);
+    elements.stopNavigation.addEventListener("click", stopNavigation);
+    elements.recalculateRoute.addEventListener("click", recalculateRoute);
+    elements.routeChoice.addEventListener("change", () => {
+      if (state.currentRoutes.length) showRoutes(state.currentRoutes);
+    });
+    elements.speakDirections.addEventListener("click", speakDirections);
+    elements.assistantNavigate.addEventListener("click", () => {
+      if (!state.assistantCandidate) return;
+      startNavigation();
+      elements.assistantNavigate.hidden = true;
+    });
+    document.getElementById("assistant-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const query = elements.assistantInput.value.trim();
+      elements.assistantTranscript.textContent = query ? `You asked: ${query}` : "Enter a place or ask a question.";
+      if (query) handleAssistantQuery(query);
+    });
+    document.getElementById("stop-speaking").addEventListener("click", () => {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      setAssistantMessage("Speech stopped.");
+    });
+    document.getElementById("help-button").addEventListener("click", () => elements.dialog.showModal());
+    document.querySelectorAll(".bottom-nav-item").forEach((button) => {
+      button.addEventListener("click", () => activateTab(button.dataset.tab));
+    });
+    document.getElementById("nav-locations").addEventListener("click", () => elements.search.focus({ preventScroll: true }));
+    document.getElementById("nav-navigation").addEventListener("click", () => {
+      if (state.selectedLocation) elements.navigationStatus.textContent = `Ready to navigate to ${state.selectedLocation.name}.`;
+    });
+    document.getElementById("open-assistant").addEventListener("click", () => activateTab("assistant"));
+    document.getElementById("explore-campus").addEventListener("click", () => activateTab("explore"));
+    document.getElementById("theme-toggle").addEventListener("click", setTheme);
+    document.getElementById("profile-theme").addEventListener("click", setTheme);
+    const switchLanguage = () => {
+      state.language = state.language === "en" ? "ta" : "en";
+      if (state.assistantRecognition) state.assistantRecognition.lang = state.language === "ta" ? "ta-IN" : "en-IN";
+      applyLanguage();
+    };
+    document.getElementById("language-toggle").addEventListener("click", switchLanguage);
+    document.getElementById("profile-language").addEventListener("click", switchLanguage);
+    document.getElementById("back-button").addEventListener("click", () => {
+      if (history.state?.campusTab && history.state.campusTab !== "home") history.back();
+      else activateTab("home");
+    });
+    window.addEventListener("popstate", (event) => activateTab(event.state?.campusTab || "home", false));
+    state.campusMarker.on("click", () => selectLocation({ ...state.campus, isCampusReference: true }));
+    setupVoiceSearch();
+    window.addEventListener("resize", () => state.map.invalidateSize());
+  } catch (error) {
+    document.body.innerHTML = `<main class="startup-error"><h1>CAMPUS GO couldn’t start</h1><p>${error.message}</p><p>Serve the project from localhost and check your internet connection for the map library.</p></main>`;
+    console.error(error);
+  }
+}
+
+initialize();
+</script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "campus": {
+    "id": "psg-itech-campus",
+    "name": "PSG iTech campus reference",
+    "category": "Campus",
+    "description": "A campus-level reference point only. It is not a building, gate, entrance, or visitor destination.",
+    "coordinates": {
+      "latitude": 11.064754,
+      "longitude": 77.093565
+    },
+    "verification": "coordinate_supplied_by_user",
+    "source": "https://psgitech.ac.in/",
+    "notes": "Coordinate supplied in the project request; it could not be independently confirmed from the official website in this environment."
+  },
+  "locations": [
+    { "id": "e1", "name": "E1 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E1"] },
+    { "id": "e2", "name": "E2 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E2"] },
+    { "id": "e3", "name": "E3 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E3"] },
+    { "id": "e4", "name": "E4 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E4"] },
+    { "id": "e5", "name": "E5 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E5"] },
+    { "id": "e6", "name": "E6 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E6"] },
+    { "id": "e7", "name": "E7 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E7"] },
+    { "id": "e8", "name": "E8 Block", "category": "Academic block", "description": "Requested in the project brief. Confirm this block's identity and exact coordinates from official campus information before publishing. E8 is listed for administrator verification and configuration.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["E8"] },
+    { "id": "boys-hostel", "name": "Boys Hostel", "category": "Hostel", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["boys hostel"] },
+    { "id": "girls-hostel", "name": "Girls Hostel", "category": "Hostel", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["girls hostel"] },
+    { "id": "hostel-mess", "name": "Hostel Mess", "category": "Food", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["mess"] },
+    { "id": "canteen", "name": "College Canteen / Food Court", "category": "Food", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["canteen", "food court"] },
+    { "id": "library", "name": "Central Library", "category": "Academic facility", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["library"] },
+    { "id": "administrative-office", "name": "Administrative Office", "category": "Administration", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["office", "admin office"] },
+    { "id": "laboratories", "name": "Laboratories", "category": "Academic facility", "description": "Requested in the project brief. Confirm the laboratory building or room and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["labs", "laboratory"] },
+    { "id": "seminar-halls", "name": "Seminar Halls", "category": "Academic facility", "description": "Requested in the project brief. Confirm each hall's building, room, and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["seminar hall"] },
+    { "id": "ai-data-science-seminar-hall", "name": "AI & Data Science seminar hall (E8)", "category": "Seminar hall", "description": "PSG iTech's official visit page lists AI & Data Science in E8 Ground Floor Seminar Hall II; no coordinates are provided.", "coordinates": null, "verification": "official_name_coordinates_require_verification", "source": "https://sdc.psgitech.ac.in/IAC/visit.php", "aliases": ["E8 seminar hall", "AI and Data Science seminar hall"] },
+    { "id": "indoor-stadium", "name": "Indoor Stadium", "category": "Sports", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["stadium"] },
+    { "id": "sports-ground", "name": "Sports Ground", "category": "Sports", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["ground", "sports field"] },
+    { "id": "medical-centre", "name": "Medical Centre", "category": "Health", "description": "Requested in the project brief. Confirm this facility, its exact coordinates, and emergency contact information from official campus sources before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["medical center", "clinic", "health centre"] },
+    { "id": "temple", "name": "Temple", "category": "Campus facility", "description": "Requested in the project brief. Confirm this facility and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": [] },
+    { "id": "main-entrance", "name": "Main Entrance Gate (Avinashi Road)", "category": "Entrance", "description": "The official visit page identifies the Main Avinashi Road Gate; no coordinates are provided.", "coordinates": null, "verification": "official_name_coordinates_require_verification", "source": "https://sdc.psgitech.ac.in/IAC/visit.php", "aliases": ["main gate", "main entrance"] },
+    { "id": "other-gates", "name": "Other Campus Gates", "category": "Entrance", "description": "Requested in the project brief. Confirm gate names and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["campus gate", "other gates"] },
+    { "id": "parking", "name": "Parking Areas", "category": "Transport", "description": "Requested in the project brief. Confirm parking areas and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["parking"] },
+    { "id": "stationery-shop", "name": "Stationery Shop", "category": "Campus service", "description": "Requested in the project brief. Confirm this service and its exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["stationery"] },
+    { "id": "drinking-water", "name": "Drinking Water Facilities", "category": "Campus service", "description": "Requested in the project brief. Confirm each facility and exact coordinates from official campus information before publishing.", "coordinates": null, "verification": "requires_official_verification", "aliases": ["water", "drinking water"] }
+  ],
+  "emergencyContacts": [],
+  "sources": [
+    "https://psgitech.ac.in/",
+    "https://psgitech.ac.in/contact",
+    "https://sdc.psgitech.ac.in/IAC/visit.php"
+  ]
+}

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="CAMPUS GO — live GPS and mapped walking directions for PSG Institute of Technology and Applied Research."
+    />
+    <meta name="theme-color" content="#f7f8fc" />
+    <title>CAMPUS GO | PSG iTech Navigation</title>
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="preconnect" href="https://tile.openstreetmap.org" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="CAMPUS GO home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3.5 28 10v12L16 28.5 4 22V10l12-6.5Z" fill="currentColor" opacity=".16" />
+              <path d="m16 7 8.5 4.7v8.6L16 25l-8.5-4.7v-8.6L16 7Z" stroke="currentColor" stroke-width="2" />
+              <path d="m16 12-4 8h8l-4-8Z" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-copy"><strong>CAMPUS <span>GO</span></strong><small>PSG iTech navigator</small></span>
+        </a>
+        <div class="topbar-right">
+          <button class="utility-button back-button" id="back-button" type="button" aria-label="Go back" title="Go back">← Back</button>
+          <span class="campus-label"><span class="campus-dot"></span> PSG Institute of Technology and Applied Research</span>
+          <button class="utility-button" id="theme-toggle" type="button" aria-pressed="false" title="Toggle dark mode">Dark mode</button>
+          <button class="utility-button" id="language-toggle" type="button" aria-label="Switch language">தமிழ்</button>
+          <button class="icon-button help-button" id="help-button" type="button" aria-label="About location data" title="About location data">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.3 2.3 0 1 1 3.8 1.7c-1 .9-1.6 1.2-1.6 2.8M12 17h.01" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar" aria-label="Navigation controls">
+          <div class="welcome">
+            <p class="eyebrow">YOUR CAMPUS, YOUR WAY</p>
+            <h1>Find your<br /><span>way around.</span></h1>
+            <p class="welcome-copy">Live GPS and walking directions around PSG iTech.</p>
+            <div class="welcome-actions">
+              <button class="button button-primary" id="explore-campus" type="button">Explore campus</button>
+              <button class="button button-secondary" id="open-assistant" type="button">Ask Assistant</button>
+            </div>
+          </div>
+
+          <section class="search-section" aria-labelledby="destination-heading">
+            <div class="section-heading">
+              <h2 id="destination-heading">Where to?</h2>
+              <span class="verified-key"><span></span> campus reference</span>
+            </div>
+            <label class="search-box" for="location-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+              <input id="location-search" type="search" placeholder="Search campus places" autocomplete="off" />
+              <button id="voice-search" class="voice-button" type="button" aria-label="Search by voice" title="Search by voice">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg>
+              </button>
+            </label>
+            <label class="filter-label" for="category-filter">Filter by category</label>
+            <select id="category-filter" class="category-filter" aria-label="Filter locations by category">
+              <option value="">All campus places</option>
+            </select>
+            <button class="text-button nearby-button" id="nearby-locations" type="button">Show nearby locations</button>
+            <div class="location-list" id="location-list" role="listbox" aria-label="Campus locations"></div>
+            <p class="data-note"><span class="note-icon">i</span> Unverified locations are listed for reference only. We won’t route to them until their coordinates are confirmed.</p>
+          </section>
+
+          <section class="saved-section" aria-label="Saved places">
+            <div class="saved-heading"><h2>Favourites</h2><span id="favourite-count">0 saved</span></div>
+            <div class="saved-list" id="favourites-list"><p class="saved-empty">Save places for quick access.</p></div>
+            <div class="saved-heading recent-heading"><h2>Recently visited</h2><span id="recent-count">0 places</span></div>
+            <div class="saved-list" id="recent-list"><p class="saved-empty">Your selected places will appear here.</p></div>
+          </section>
+
+          <section class="assistant-card" id="assistant-card" aria-labelledby="assistant-heading">
+            <div class="assistant-heading">
+              <span class="assistant-spark" aria-hidden="true">✦</span>
+              <div><h2 id="assistant-heading">Campus Go Assistant</h2><p>Ask for a place in English or Tamil</p></div>
+            </div>
+            <form id="assistant-form" class="assistant-form">
+              <input id="assistant-input" type="text" placeholder="e.g. Where is the library?" autocomplete="off" aria-label="Ask Campus Go Assistant" />
+              <button class="button button-primary" type="submit">Ask</button>
+            </form>
+            <div class="assistant-actions">
+              <button class="text-button" id="assistant-mic" type="button">🎙 Speak</button>
+              <button class="text-button" id="stop-speaking" type="button">Stop speaking</button>
+            </div>
+            <p class="assistant-transcript" id="assistant-transcript" aria-live="polite">Try “Take me to E8 Block” or “கேன்டீன் எங்கே இருக்கிறது?”</p>
+            <p class="assistant-response" id="assistant-response" role="status"></p>
+            <button class="button button-primary assistant-navigate" id="assistant-navigate" type="button" hidden>Start navigation</button>
+          </section>
+
+          <section class="gps-card" aria-labelledby="gps-heading">
+            <div class="gps-card-top">
+              <span class="gps-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+              </span>
+              <div class="gps-title"><h2 id="gps-heading">Your live location</h2><span class="gps-status" id="gps-status"><i></i><span>GPS is off</span></span></div>
+            </div>
+            <div class="coordinates" aria-live="polite">
+              <div><span>LATITUDE</span><strong id="latitude">--.------</strong></div>
+              <div><span>LONGITUDE</span><strong id="longitude">--.------</strong></div>
+            </div>
+            <div class="accuracy-row"><span>GPS accuracy</span><strong id="accuracy">Waiting for GPS</strong></div>
+            <div class="gps-actions">
+              <button class="button button-primary" id="start-tracking" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3" /><circle cx="12" cy="12" r="6" /></svg>
+                Start tracking
+              </button>
+              <button class="button button-secondary" id="stop-tracking" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" /></svg>
+                Stop
+              </button>
+            </div>
+            <p class="gps-message" id="gps-message" role="status">Allow location access to see your position on the map.</p>
+          </section>
+
+          <section class="route-card" aria-labelledby="route-heading">
+            <div class="route-card-head">
+              <h2 id="route-heading">Your route</h2>
+              <span class="walking-badge"><span aria-hidden="true">↟</span> WALK</span>
+            </div>
+            <div class="route-destination" id="route-destination">
+              <span class="destination-pin"></span>
+              <span>Select a verified destination</span>
+            </div>
+            <div class="route-stats" id="route-stats">
+              <div><strong id="route-distance">--</strong><span>distance</span></div>
+              <div class="stat-divider"></div>
+              <div><strong id="route-duration">--</strong><span>walk time</span></div>
+              <div class="stat-divider"></div>
+              <div><strong id="route-arrival">--</strong><span>estimated</span></div>
+            </div>
+            <label class="alternates-control" id="alternates-control" hidden>
+              <span>Walking route</span>
+              <select id="route-choice" aria-label="Choose a walking route"></select>
+            </label>
+            <button class="speak-button" id="speak-directions" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z" /><path d="M17 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11" /></svg>
+              Read directions aloud
+            </button>
+            <div class="route-actions">
+              <button class="button button-primary" id="start-navigation" type="button" disabled>Start navigation</button>
+              <button class="button button-secondary" id="recalculate-route" type="button" disabled>Recalculate</button>
+              <button class="button button-secondary" id="stop-navigation" type="button" disabled>Stop navigation</button>
+            </div>
+            <p class="navigation-status" id="navigation-status" role="status">Choose a destination to begin.</p>
+          </section>
+
+          <div class="sidebar-footer">
+            <span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></span>
+            <span><a href="https://psgitech.ac.in/" target="_blank" rel="noreferrer">PSG iTech official site ↗</a></span>
+          </div>
+        </aside>
+
+        <section class="map-panel" aria-label="Campus map">
+          <div class="map-top-controls">
+            <div class="map-location-tag">
+              <span class="map-location-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.3" /></svg>
+              </span>
+              <span><strong>PSG iTech</strong><small>Neelambur, Coimbatore</small></span>
+            </div>
+            <button class="map-control recenter-button" id="recenter-button" type="button" title="Recenter on my location" aria-label="Recenter on my location">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+              <span>My location</span>
+            </button>
+          </div>
+          <div id="map" role="application" aria-label="Interactive OpenStreetMap of PSG iTech and surroundings"></div>
+          <div class="map-legend">
+            <div><span class="legend-dot live-dot"></span> Your live location</div>
+            <div><span class="legend-dot campus-dot-legend"></span> Campus reference</div>
+            <div><span class="legend-line"></span> Walking route</div>
+          </div>
+          <div class="map-attribution-note">Campus reference point supplied in request · Building locations need confirmation</div>
+          <div class="mobile-status" id="mobile-status"><span class="live-pulse"></span> GPS is off</div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Quick navigation">
+        <button class="bottom-nav-item active" type="button" data-tab="home" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" /><path d="M9 3v15m6-12v15" /></svg>
+          <span>Home</span>
+        </button>
+        <button class="bottom-nav-item" id="nav-locations" type="button" data-tab="explore" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.3" /></svg>
+          <span>Explore</span>
+        </button>
+        <button class="bottom-nav-item" id="nav-navigation" type="button" data-tab="navigate" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z" /></svg>
+          <span>Navigate</span>
+        </button>
+        <button class="bottom-nav-item" id="nav-assistant" type="button" data-tab="assistant" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v5a2 2 0 0 0 2 2h2v-7H4m16 0h-3v7h2a2 2 0 0 0 2-2v-5a9 9 0 0 0-9-9Z" /><path d="M9 21h6" /></svg>
+          <span>Assistant</span>
+        </button>
+        <button class="bottom-nav-item" id="nav-profile" type="button" data-tab="profile" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+    </div>
+
+    <dialog class="info-dialog" id="info-dialog" aria-labelledby="dialog-title">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close">×</button>
+        <p class="eyebrow">LOCATION DATA</p>
+        <h2 id="dialog-title">Built for safer campus directions.</h2>
+        <p>The only supplied campus coordinate in this app is the PSG iTech campus reference point (11.064754, 77.093565). It is not a building or gate location. Place coordinates must be checked against official information before they can be used for navigation.</p>
+        <p>Walking routes are requested from a public Valhalla pedestrian-routing service using OpenStreetMap paths. A route is shown only when the service returns mapped pedestrian directions. Location access requires your permission and a secure connection (HTTPS or localhost).</p>
+        <div class="dialog-links">
+          <a href="https://psgitech.ac.in/contact" target="_blank" rel="noreferrer">PSG iTech contact ↗</a>
+          <a href="https://sdc.psgitech.ac.in/IAC/visit.php" target="_blank" rel="noreferrer">Visit PSG iTech ↗</a>
+        </div>
+        <button class="button button-primary dialog-done">Got it</button>
+      </form>
+    </dialog>
+
+    <dialog class="info-dialog" id="profile-dialog" aria-labelledby="profile-title">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close">×</button>
+        <p class="eyebrow">YOUR CAMPUS GO</p>
+        <h2 id="profile-title">Profile & settings</h2>
+        <h3>About Campus Go</h3>
+        <p>Campus Go helps students, staff, and visitors search PSG iTech campus places and follow available mapped outdoor walking directions.</p>
+        <p>Preferences are saved on this device. Favourites and recent places stay in this browser.</p>
+        <div class="profile-actions">
+          <button class="button button-secondary" id="profile-theme" type="button">Toggle light / dark mode</button>
+          <button class="button button-secondary" id="profile-language" type="button">Switch English / Tamil</button>
+        </div>
+        <h3>Emergency information</h3>
+        <p>No emergency telephone number is published here because one could not be verified from an official source. For emergencies, contact local emergency services or campus security directly.</p>
+        <p>Campus Go is a navigation aid, not an emergency or indoor navigation system.</p>
+        <button class="button button-primary dialog-done">Done</button>
+      </form>
+    </dialog>
+
+    <noscript><p class="noscript-message">CAMPUS GO requires JavaScript to load the map and GPS controls.</p></noscript>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="script.js"></script>
+  </body>
+</html>
